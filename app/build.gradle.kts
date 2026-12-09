@@ -1,11 +1,15 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.android.ksp)
 }
 
 android {
     namespace = "com.c14240128.room"
     compileSdk {
         version = release(37)
+    }
+    buildFeatures {
+        viewBinding = true
     }
 
     defaultConfig {
@@ -37,6 +41,9 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+    implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
