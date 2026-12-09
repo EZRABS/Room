@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.c14240128.room.database.Note
 import com.c14240128.room.database.NoteRoomDatabase
@@ -42,6 +43,19 @@ class MainActivity : AppCompatActivity() {
         adapterN = adapterNote(arNote)
         binding.rvNotes.layoutManager = LinearLayoutManager(this)
         binding.rvNotes.adapter = adapterN
+
+        binding.etSearch.doOnTextChanged { text, start, before, count ->
+            val filter = text?.toString().orEmpty().trim()
+            val hasilFilter = if (filter.isEmpty()) {
+                arNote
+            } else {
+                arNote.filter { item ->
+                    item.judul.orEmpty().contains(filter, ignoreCase = true) ||
+                            item.deskripsi.orEmpty().contains(filter, ignoreCase = true)
+                }
+            }
+            adapterN.isiData(hasilFilter)
+        }
 
         adapterN.setOnItemClickCallback(
             object : adapterNote.OnItemClickCallback {
