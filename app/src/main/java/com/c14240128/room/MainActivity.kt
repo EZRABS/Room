@@ -7,6 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.c14240128.room.database.Note
 import com.c14240128.room.database.NoteRoomDatabase
 import com.c14240128.room.databinding.ActivityMainBinding
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +19,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var DB: NoteRoomDatabase
+
+    private lateinit var adapterN: adapterNote
+
+    private var arNote: MutableList<Note> = mutableListOf()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,18 +38,25 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        adapterN = adapterNote(arNote)
+        binding.rvNotes.layoutManager = LinearLayoutManager(this)
+        binding.rvNotes.adapter = adapterN
+
         DB = NoteRoomDatabase.getDatabase(this)
 
         binding.fabAdd.setOnClickListener {
             startActivity(Intent(this, TambahData::class.java))
         }
+
+
     }
 
     override fun onStart() {
         super.onStart()
         CoroutineScope(Dispatchers.Main).async {
-            val arNote = DB.noteDao().selectAll()
+            arNote = DB.noteDao().selectAll()
             Log.d("data ROOM", arNote.toString())
+            adapterN.isiData(arNote)
         }
     }
 }
